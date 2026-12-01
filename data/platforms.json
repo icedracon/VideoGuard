@@ -1,0 +1,10 @@
+{
+ "_note": "Delivery profiles. Frame sizes, codecs and pixel format are stable conventions. Duration limits and interface safe zones change without notice and published guidance disagrees between sources: every value marked heuristic must be confirmed against the platform's current documentation or its own safe-zone overlay before it is treated as fact. safe = fraction of the frame, measured from each edge, to keep free of text and faces.",
+ "vertical": {"width": 1080, "height": 1920, "fps": [24, 25, 30, 50, 60], "video_codecs": ["h264"], "audio_codecs": ["aac"], "pix_fmts": ["yuv420p"], "safe": {"top": 0.15, "bottom": 0.35, "left": 0.09, "right": 0.18}, "safe_source": "heuristic: strictest margins across short-form vertical feeds; leaves a 792x960 text area at 1080x1920"},
+ "reels": {"like": "vertical"},
+ "tiktok": {"like": "vertical"},
+ "shorts": {"like": "vertical", "max_duration": 180, "max_duration_source": "heuristic: confirm the current Shorts limit"},
+ "landscape": {"width": 1920, "height": 1080, "fps": [24, 25, 30, 50, 60], "video_codecs": ["h264"], "audio_codecs": ["aac"], "pix_fmts": ["yuv420p"], "safe": {"top": 0.05, "bottom": 0.10, "left": 0.05, "right": 0.05}, "safe_source": "heuristic: title-safe margin plus player controls"},
+ "youtube": {"like": "landscape"},
+ "square": {"width": 1080, "height": 1080, "fps": [24, 25, 30, 50, 60], "video_codecs": ["h264"], "audio_codecs": ["aac"], "pix_fmts": ["yuv420p"], "safe": {"top": 0.08, "bottom": 0.12, "left": 0.06, "right": 0.06}, "safe_source": "heuristic"}
+}

@@ -1,31 +1,51 @@
-<p align="center"><img src="assets/banner.svg" alt="VideoGuard — Creative Detective and AI Generation Preflight" width="100%"></p>
+<p align="center"><img src="assets/banner.svg" alt="VideoGuard — Montage Guard, Creative Detective and AI Generation Preflight" width="100%"></p>
 
 <p align="center">
-  <strong>Interview. Validate. Optimize. Generate.</strong><br>
-  Independent preflight for AI image and video workflows.
+  <strong>Plan. Cut. Verify. Deliver.</strong><br>
+  An agent skill that guards video work with evidence: montage and delivery checks, plus preflight for AI image and video generation.
 </p>
 
 <p align="center">
-  <a href="SKILL.md"><img alt="Claude Agent Skill" src="https://img.shields.io/badge/Claude-Agent%20Skill-D97757?style=flat-square"></a>
+  <a href="SKILL.md"><img alt="Agent Skill for Claude Code and Codex" src="https://img.shields.io/badge/Agent%20Skill-Claude%20Code%20%C2%B7%20Codex-D97757?style=flat-square"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square">
-  <img alt="Version 4.0.0" src="https://img.shields.io/badge/version-4.0.0-6954DB?style=flat-square">
+  <img alt="Version 5.0.0" src="https://img.shields.io/badge/version-5.0.0-6954DB?style=flat-square">
   <img alt="Zero external Python dependencies" src="https://img.shields.io/badge/dependencies-0-16A34A?style=flat-square">
-  <a href="tests/TEST-RESULTS.txt"><img alt="Local tests: 56 passed" src="https://img.shields.io/badge/local%20tests-56%20passed-16A34A?style=flat-square"></a>
+  <a href="tests/TEST-RESULTS.txt"><img alt="Local tests: 122 passed" src="https://img.shields.io/badge/local%20tests-122%20passed-16A34A?style=flat-square"></a>
 </p>
 
 ## Why VideoGuard?
 
-AI generation is expensive when the creative brief is unclear. A beautiful prompt can still fail because the reference image, motion requirements, model capabilities or budget do not agree. VideoGuard is a Claude Agent Skill with a lightweight Python preflight engine that helps identify those issues **before** spending generation credits.
+Coding agents can cut video now. They also report "render complete" for files nobody opened, paste a landscape clip into a vertical frame so it fills a third of the screen, open on black, ship `â€”` in a title, and start from zero after every usage limit. VideoGuard is an agent skill for Claude Code and Codex, with a small Python engine, that turns those habits into gates: a plan that is linted before anything renders, an output check that measures the delivered file, and a pack that ties approval to one exact file.
 
-It does not generate media or automatically charge your account. It prepares, validates and explains the workflow.
+AI generation has the same problem one step earlier: a beautiful prompt still fails when the reference image, motion, model capabilities or budget do not agree. The preflight engine finds those issues **before** credits are spent.
 
-## What's new in v4 Studio Intelligence
+It never uploads, publishes or charges your account. It prepares, measures and explains.
+
+## What's new in v5 — Montage Guard
+
+- **Edit plan as data.** One JSON file per edit; `plan.py lint` blocks timeline gaps, speed mismatches, cuts that miss the beat map, text outside the frame and approaches the owner already rejected.
+- **Output gate.** `verify.py check` measures the rendered file: stub files, frame size, frame rate, codecs, `faststart`, black bars, padded or blurred fill, black opening, frozen spans, loudness and true peak, silent tracks, hidden scene cuts. Unmeasured stays UNKNOWN.
+- **Contact sheets.** `verify.py sheet` makes the image an agent must actually look at, with text-safe guides.
+- **Rough-cut assembler.** `assemble.py` renders a cut-only master from the plan, resumes from cached shots after an interruption and verifies its own output.
+- **Text and pack checks.** Mis-decoded characters, leftover placeholders, caption timing, and a publication pack bound to the file's SHA-256.
+- **Failure catalogue.** [Every guard traced to the mistake it prevents](references/failures.md).
+
+```bash
+python scripts/plan.py lint tests/plan-example.json
+python scripts/assemble.py plan.json out.mp4          # needs FFmpeg
+python scripts/verify.py check out.mp4 --plan plan.json --out out.report.json
+python scripts/verify.py sheet out.mp4 sheet.jpg --plan plan.json --guides vertical
+```
+
+See the [montage protocol](references/v5-montage.md), [delivery notes](references/delivery.md) and [engine and agent guide](references/engines.md). The gates measure structure and signal. They do not judge faces, story, taste, what the audio contains, or rights.
+
+## v4 Studio Intelligence
 
 - Shot timeline, narrative beat checklist, SLCT and versioned identity sheets.
 - Three evidence-based QA gates: brief, reference and output.
 - Scoped approval fingerprints; changed prompts or quotes require fresh approval.
 - Spend and retry ledger, verified-input price routing and paired-trial metrics.
-- 56 deterministic local tests; no real-world savings claimed.
+- Deterministic local tests; no real-world savings claimed.
 
 ```bash
 python scripts/studio.py storyboard tests/studio-example.json
@@ -48,6 +68,9 @@ The trial fixture is synthetic. See [Studio protocol and CLI contracts](referenc
 | **Token Budget Optimization** | Prioritize supplied context estimates without dropping mandatory constraints. |
 | **Image-to-Video Handoff** | Inspect supplied metadata and flag incompatible references. |
 | **Failure Debugger** | Trace observed failures and identify affected downstream steps. |
+| **Edit Plan Lint** | Check a montage plan's timeline, beat sync, text and framing before rendering. |
+| **Output Gate** | Measure the delivered file: bars, padding, opening, loudness, cuts, encoding. |
+| **Publication Pack** | Bind viewing record and owner approval to one file hash. |
 
 ## Methodology and safety
 
@@ -95,13 +118,29 @@ git clone https://github.com/icedracon/VideoGuard.git ~/.claude/skills/video-gua
 
 Remove or back up an older installation first. Open Claude Code and run `/video-guard`.
 
+### Codex
+
+```bash
+git clone https://github.com/icedracon/VideoGuard.git ~/.codex/skills/video-guard
+```
+
+Start a new session and ask for VideoGuard by name, or describe a video task.
+
+### Requirements
+
+Python 3.9 or later, no third-party packages. The montage scripts `verify.py` and `assemble.py` call `ffmpeg` and `ffprobe` from your PATH (or `VIDEOGUARD_FFMPEG` / `VIDEOGUARD_FFPROBE`); the plan lint and all preflight scripts need neither.
+
 ### Claude.ai
 
 Download the source archive from **Code → Download ZIP**, extract it, rename the project directory to `video-guard`, and ZIP that directory with `SKILL.md` inside it. Upload it through Claude's custom Skills interface if available on your plan. Python execution and custom Skills availability depend on your environment.
 
 ## Quick start
 
-Ask Claude:
+For an edit, ask your agent:
+
+> Use VideoGuard to cut a 20-second vertical edit from the clips in this folder to this track. Write the edit plan first, show me the cards, then render, verify and show me the contact sheet. Do not post anything.
+
+For generation, ask:
 
 > Use VideoGuard in Detective mode. Interview me one question at a time before preparing an image or video prompt. Check model compatibility, references, generation cost, protected elements and acceptance criteria. Ask for approval before any paid generation.
 
@@ -138,6 +177,10 @@ Higgsfield / Seedance, Runway, Kling, Veo, GPT Image, Nano Banana, FLUX and othe
 ## Documentation
 
 - [Agent skill](SKILL.md)
+- [Montage protocol and CLI](references/v5-montage.md)
+- [Failure catalogue](references/failures.md)
+- [Delivery](references/delivery.md)
+- [Engines and agents](references/engines.md)
 - [Engine and CLI](references/v3-engine.md)
 - [Interview method](references/interview.md)
 - [Model guidance](references/models.md)
@@ -149,7 +192,7 @@ Higgsfield / Seedance, Runway, Kling, Veo, GPT Image, Nano Banana, FLUX and othe
 
 ## Validation & limitations
 
-The v4.0 package passes 56 local unit tests. The tests cover deterministic rules, not live model performance. Prompt linting is heuristic, image compatibility uses metadata and agent inspection, and token estimates are not provider tokenizer counts. A passing preflight is not a guarantee of success. Prices and capabilities must be confirmed before paid actions. Actual credit savings and Claude/Higgsfield live compatibility have not been measured.
+The v5.0 package passes 122 local tests; 15 of them render and inspect synthetic clips and are skipped when FFmpeg is absent. The tests cover deterministic rules and signal measurements, not live model performance or editorial quality. Bar and padding detection are heuristics over sampled frames: a deliberate layout can trip them and unusual footage can slip past, which is why a waiver needs a written reason and a person still looks at the sheet. Interface margins and platform limits in `data/platforms.json` are heuristics to confirm. Prompt linting is heuristic, image compatibility uses metadata and agent inspection, and token estimates are not provider tokenizer counts. A passing preflight is not a guarantee of success. Prices and capabilities must be confirmed before paid actions. Actual credit savings and Claude/Higgsfield live compatibility have not been measured.
 
 ## Credits & references
 

@@ -1,0 +1,18 @@
+{
+ "_note": "Thresholds for scripts/plan.py and scripts/verify.py. Edit them to match your own acceptance bar; every report echoes the values it used.",
+ "sample": {"frames": 96, "long_side": 160, "detail_frames": 12, "detail_long_side": 480},
+ "file": {"min_bytes": 10000},
+ "duration": {"tolerance_s": 0.10},
+ "av_sync": {"warn_s": 0.05, "block_s": 0.25},
+ "fps": {"vfr_tolerance": 0.01},
+ "bars": {"luma": 24, "edge_fraction": 0.03, "frame_fraction": 0.10, "consistency": 0.60},
+ "padding": {"edge_fraction": 0.05, "soft_edge_fraction": 0.08, "soft_frame_fraction": 0.25, "soft_detail_ratio": 0.25},
+ "black": {"pix_th": 0.10, "open_s": 0.10, "inner_s": 0.50},
+ "freeze": {"noise_db": -60, "warn_s": 1.0, "block_fraction": 0.90},
+ "loudness": {"target_lufs": -14.0, "tolerance_lu": 1.5, "true_peak_max": -1.0, "silent_below_lufs": -50.0},
+ "silence": {"noise_db": -50, "warn_s": 1.0},
+ "size": {"warn_mb": 80},
+ "cuts": {"scene": 0.30, "tolerance_frames": 1.5},
+ "captions": {"max_cps": 20, "min_s": 0.4, "max_lines": 2, "max_line_chars": 32},
+ "plan": {"beat_tolerance_frames": 0.75, "min_shot_frames": 3, "text_cps": 17, "text_s_per_word": 0.3, "hook_max_s": 3.0}
+}

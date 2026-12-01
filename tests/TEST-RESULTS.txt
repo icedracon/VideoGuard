@@ -1,4 +1,5 @@
-VideoGuard v4.0 local verification: python -m unittest discover -s tests -v
-Ran 56 tests
+VideoGuard v5.0 local verification: python -m unittest discover -s tests -v
+Ran 122 tests
 OK
-Offline deterministic tests only. Live Claude/Higgsfield compatibility and savings unmeasured.
+Environment: Windows 11, Python 3.12, FFmpeg 9.0. 15 render tests synthesize clips with FFmpeg and are skipped without it.
+Deterministic rule tests and measurements on synthetic clips only. Editorial quality, live Claude, Codex and Higgsfield compatibility, and savings are unmeasured.

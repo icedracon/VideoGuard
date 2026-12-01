@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Compile Python
         run: python -m compileall -q scripts tests
       - name: Run unit tests
@@ -29,3 +31,7 @@ jobs:
         run: python scripts/studio.py storyboard tests/studio-example.json
       - name: Paired trial smoke test
         run: python scripts/studio.py compare tests/trial-example.json
+      - name: Edit plan lint smoke test
+        run: python scripts/plan.py lint tests/plan-example.json
+      - name: Render tests must run, not skip
+        run: python -m unittest -v tests.test_verify.RenderTests 2>&1 | tee render.log; test "${PIPESTATUS[0]}" -eq 0 && ! grep -q skipped render.log
