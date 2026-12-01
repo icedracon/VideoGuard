@@ -22,6 +22,8 @@ Failures that coding agents repeat when they cut and deliver video, each with th
 | Centre crop to vertical cut the subject out of wide shots | `focus` per shot; sheet with `--guides`; manual |
 | Opening on black, a logo or a title card | Plan `HOOK`; output `OPENING` |
 | A source range that crosses a scene change, flashing one wrong frame | `CUTS` reports extra scene changes |
+| One stray frame of the next source shot before a cut | `CUTS` reports cuts shifted by a frame |
+| A motion-smear frame used as the opening frame | `CUTS` flags a scene change on frame 1; check the first tile |
 | Still held where a clip went missing | `FREEZE` |
 | Source subtitles, watermarks or channel end screens left in | Manual, on the sheet |
 | An upscale described as native resolution | Manual; say "upscaled from" in the pack |
@@ -45,6 +47,7 @@ Failures that coding agents repeat when they cut and deliver video, each with th
 | Silent or missing audio track delivered | `STREAMS`, `LOUDNESS` |
 | Ambience normalised up to music loudness | `audio.target_lufs` per plan; do not chase −14 for quiet material |
 | Music with unknown rights | Plan and pack `RIGHTS` stay UNKNOWN |
+| Uncleared material described in free text and waved through | `RIGHTS` accepts only a status word; `not-cleared` warns until the owner waives it in writing |
 
 ## Text
 | Failure | Guard |

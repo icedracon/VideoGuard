@@ -34,6 +34,23 @@ class PureTests(unittest.TestCase):
     def test_soft_bands(self):
         w, h = 48, 64; sharp = bytes((x % 2) * 200 for x in range(w)); flat = bytes([120] * w); fr = b''.join(flat if y < 16 or y >= 48 else sharp for y in range(h))
         self.assertEqual(v.soft_bands(w, h, [fr])['rows'], [16, 16]); self.assertIsNone(v.soft_bands(w, h, [sharp * h]))
+    def cuts(self, marks, planned, n=90):
+        scores = [0.02] * n
+        for frame, score in marks.items(): scores[frame] = score
+        return v.match_cuts(scores, planned, 30.0)
+    def test_cut_on_its_frame_is_confirmed(self):
+        m = self.cuts({30: 0.5, 60: 0.45}, [1.0, 2.0]); self.assertEqual((m['confirmed'], m['unconfirmed'], m['shifted'], m['extra']), (2, [], [], []))
+    def test_low_contrast_cut_is_unconfirmed_not_missing(self):
+        m = self.cuts({30: 0.5, 60: 0.18}, [1.0, 2.0]); self.assertEqual((m['confirmed'], m['unconfirmed'], m['extra']), (1, [2.0], []))
+    def test_stray_frame_before_a_cut_is_shifted(self):
+        m = self.cuts({29: 0.4, 30: 0.08}, [1.0]); self.assertEqual(m['shifted'], [{'cut': 1.0, 'frames': -1}])
+    def test_peak_after_the_planned_frame_is_shifted_late(self):
+        self.assertEqual(self.cuts({30: 0.1, 31: 0.6}, [1.0])['shifted'], [{'cut': 1.0, 'frames': 1}])
+    def test_peak_on_the_planned_frame_is_not_shifted(self):
+        self.assertEqual(self.cuts({29: 0.31, 30: 0.5, 31: 0.4}, [1.0])['shifted'], [])
+    def test_strong_change_inside_a_shot_is_extra(self):
+        m = self.cuts({30: 0.5, 45: 0.4}, [1.0]); self.assertEqual(m['extra'], [1.5])
+    def test_first_frame_is_never_a_cut(self): self.assertEqual(self.cuts({0: 0.9}, [1.0])['extra'], [])
     def test_spec_from_plan(self):
         plan = json.loads((Path(__file__).parent / 'plan-example.json').read_text(encoding='utf-8')); s = v.build_spec(plan=plan)
         self.assertEqual((s['width'], s['height'], s['fill'], s['sound'], s['cuts']), (1080, 1920, 'required', 'required', [1.0, 2.5]))
@@ -57,6 +74,8 @@ class RenderTests(unittest.TestCase):
         make('bars.mp4', '-f', 'lavfi', '-i', 'testsrc2=s=180x100:r=30:d=2', *tone, '-vf', 'pad=180:320:0:110:black', *enc)
         make('black.mp4', '-f', 'lavfi', '-i', 'color=black:s=180x320:r=30:d=1', '-f', 'lavfi', '-i', 'testsrc2=s=180x320:r=30:d=1', *tone, '-filter_complex', '[0][1]concat=n=2:v=1[v]', '-map', '[v]', '-map', '2', *enc)
         make('mute.mp4', '-f', 'lavfi', '-i', 'testsrc2=s=180x320:r=30:d=2', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '2', *enc)
+        make('cut.mp4', '-f', 'lavfi', '-i', 'testsrc2=s=180x320:r=30:d=1', '-f', 'lavfi', '-i', 'smptebars=s=180x320:r=30:d=1', *tone, '-filter_complex', '[0][1]concat=n=2:v=1[v]', '-map', '[v]', '-map', '2', *enc)
+        make('stray.mp4', '-f', 'lavfi', '-i', 'testsrc2=s=180x320:r=30:d=1', '-f', 'lavfi', '-i', 'color=white:s=180x320:r=30', '-f', 'lavfi', '-i', 'smptebars=s=180x320:r=30:d=1', *tone, '-filter_complex', '[0]trim=end_frame=29[a];[1]trim=end_frame=1[w];[a][w][2]concat=n=3:v=1[v]', '-map', '[v]', '-map', '3', *enc)
         make('song.wav', '-f', 'lavfi', '-i', 'sine=f=220:d=6,volume=0.1')
         (cls.dir / 'stub.mp4').write_bytes((cls.dir / 'good.mp4').read_bytes()[:261])
     @classmethod
@@ -79,6 +98,12 @@ class RenderTests(unittest.TestCase):
     def test_wrong_size_and_duration_block(self):
         r = v.inspect(self.dir / 'good.mp4', {'width': 1080, 'height': 1920, 'duration': 5.0}); self.assertTrue({'DIMENSIONS', 'DURATION'} <= codes(r, 'BLOCK'))
     def test_no_target_is_unknown_not_pass(self): self.assertIn('DIMENSIONS', codes(v.inspect(self.dir / 'good.mp4', {}), 'UNKNOWN'))
+    def test_planned_cut_is_confirmed(self):
+        r = self.check('cut.mp4', cuts=[1.0]); cut = next(c for c in r['checks'] if c['code'] == 'CUTS'); self.assertEqual((cut['level'], cut['measured']['confirmed'], cut['measured']['extra']), ('PASS', 1, []), cut)
+    def test_cut_in_the_wrong_place_warns(self):
+        cut = next(c for c in self.check('cut.mp4', cuts=[0.5])['checks'] if c['code'] == 'CUTS'); self.assertEqual((cut['level'], cut['measured']['confirmed'], cut['measured']['extra']), ('WARN', 0, [1.0]), cut)
+    def test_stray_frame_before_cut_warns(self):
+        cut = next(c for c in self.check('stray.mp4', cuts=[1.0])['checks'] if c['code'] == 'CUTS'); self.assertEqual(cut['level'], 'WARN', cut); self.assertEqual(cut['measured']['shifted'], [{'cut': 1.0, 'frames': -1}], cut)
     def test_sheet(self):
         out = v.sheet(self.dir / 'good.mp4', self.dir / 'sheet.jpg', count=6, cols=3, guides='vertical'); self.assertTrue((self.dir / 'sheet.jpg').stat().st_size > 1000); self.assertEqual(len(out['tiles']), 6)
     def plan(self, **extra):
@@ -92,6 +117,7 @@ class RenderTests(unittest.TestCase):
         p = v.pack(pack, self.dir); self.assertEqual(p['verdict'], 'REVIEW'); self.assertTrue({'PACK_VIEWED', 'PACK_APPROVAL'} <= codes(p, 'UNKNOWN'))
         pack.update(viewed={'by': 'agent', 'how': 'contact sheet, audio measured not heard', 'sha256': p['sha256']}, approval={'confirmed': True, 'by': 'owner', 'sha256': p['sha256']})
         if report['verdict'] == 'READY_FOR_REVIEW': self.assertEqual(v.pack(pack, self.dir)['verdict'], 'READY_FOR_REVIEW')
+        pack['rights']['music'] = 'not cleared: commercial track'; self.assertIn('PACK_RIGHTS', codes(v.pack(pack, self.dir), 'WARN'))
         with open(out, 'ab') as f: f.write(b'\0')
         self.assertIn('PACK_REPORT', codes(v.pack(pack, self.dir), 'BLOCK'))
     def test_assemble_pad_is_caught_as_bars(self):

@@ -2,7 +2,7 @@
 """VideoGuard 5.0 output gate: measures a rendered file with ffprobe/ffmpeg. Never edits, uploads or publishes."""
 import argparse, hashlib, json, math, os, re, shutil, struct, subprocess, sys
 from pathlib import Path
-from gates import GATES, check, lint_captions, lint_text, parse_srt, profile, verdict, waive
+from gates import GATES, check, lint_captions, lint_rights, lint_text, parse_srt, profile, verdict, waive
 
 NOT_CHECKED = ['faces, hands, anatomy and identity drift', 'whether the hook, story and pacing work', 'audio content: wrong track, distortion, lip sync', 'legibility and placement of on-screen text', 'music, footage and likeness rights']
 FIXED = ('FILE', 'STREAMS', 'PACK_FILE', 'PACK_REPORT', 'MOJIBAKE', 'PLACEHOLDER')
@@ -154,9 +154,25 @@ def picture(w, h, frames):
     return out
 
 
-def scene_cuts(path):
-    rc, _, log = run([tool('ffmpeg'), '-hide_banner', '-nostats', '-nostdin', '-i', str(path), '-vf', "select='gt(scene,%s)',showinfo" % GATES['cuts']['scene'], '-an', '-f', 'null', '-'])
-    return [float(x) for x in re.findall(r'pts_time:([\d.]+)', log)] if rc == 0 else None
+def scene_scores(path):
+    """Scene-change score of every frame against the one before it; index is the frame number."""
+    rc, _, log = run([tool('ffmpeg'), '-hide_banner', '-nostats', '-nostdin', '-i', str(path), '-vf', "select='gte(scene,0)',metadata=print:key=lavfi.scene_score", '-an', '-f', 'null', '-'])
+    if rc != 0: return None
+    scores = []
+    for value in re.findall(r'lavfi\.scene_score=([\d.]+)', log): scores.append(float(value))
+    return scores or None
+
+
+def match_cuts(scores, cuts, fps):
+    """A planned cut is confirmed by a strong scene change on its frame or a neighbour. Cuts between similar shots score no higher than fast motion, so an unconfirmed cut is not evidence of a missing one; a strong change elsewhere is. When the strongest change sits beside the planned frame there is a single odd frame at the join; the score of the frame after a strong change is damped by the filter, so only the position of the peak is trusted."""
+    cfg = GATES['cuts']; high = cfg['scene']; reach = int(cfg['tolerance_frames']); planned = [round(c * fps) for c in cuts]; out = {'planned': len(cuts), 'confirmed': 0, 'unconfirmed': [], 'shifted': [], 'extra': []}
+    for c, t in zip(planned, cuts):
+        near = [n for n in range(c - reach, c + reach + 1) if 0 < n < len(scores)]; best = max(near, key=lambda n: scores[n], default=None)
+        if best is None or scores[best] < high: out['unconfirmed'].append(round(t, 3)); continue
+        out['confirmed'] += 1
+        if best != c: out['shifted'].append({'cut': round(t, 3), 'frames': best - c})
+    out['extra'] = [round(n / fps, 3) for n, s in enumerate(scores) if n and s >= high and all(abs(n - c) > reach for c in planned)]
+    return out
 
 
 def build_spec(target=None, spec=None, plan=None):
@@ -250,11 +266,15 @@ def inspect(path, spec):
         elif soft: add('PADDING', 'WARN', 'Low-detail bands at the edges on %d of %d sampled frames (blurred or gradient fill suspected); picture area about %d%%.' % (soft['frames'], soft['sampled'], round(soft['fill'] * 100)), **soft)
         else: add('PADDING', 'PASS', 'Moving picture reaches every edge.')
     if spec.get('cuts'):
-        found = scene_cuts(path); tol = g['cuts']['tolerance_frames'] / (v['fps'] or 30.0)
-        if found is None: add('CUTS', 'UNKNOWN', 'Scene detection failed.')
+        scores = scene_scores(path)
+        if scores is None: add('CUTS', 'UNKNOWN', 'Scene detection failed.')
         else:
-            missing = [round(c, 3) for c in spec['cuts'] if not any(abs(c - f) <= tol for f in found)]; extra = [round(f, 3) for f in found if not any(abs(c - f) <= tol for c in spec['cuts'])]
-            add('CUTS', 'WARN' if missing or extra else 'PASS', 'Rendered cuts differ from the plan: missing cuts mean timeline drift or a soft transition, extra cuts mean a source range spans a scene change.' if missing or extra else 'Every planned cut is in the render and no source range hides one.', planned=len(spec['cuts']), missing=missing[:20], extra=extra[:20])
+            m = match_cuts(scores, spec['cuts'], v['fps'] or 30.0); why = []
+            if m['extra']: why.append('scene changes inside shots (a source range spans a cut, or the timeline drifted)')
+            if m['shifted']: why.append('cuts landing a frame early or late (a stray frame from the neighbouring source shot)')
+            if m['confirmed'] < g['cuts']['min_confirmed'] * m['planned']: why.append('most planned cuts not found (drift, or soft transitions)')
+            for key in ('unconfirmed', 'shifted', 'extra'): m[key] = m[key][:20]
+            add('CUTS', 'WARN' if why else 'PASS', ('Rendered cuts differ from the plan: %s.' % '; '.join(why)) if why else 'No scene change away from a planned cut. Unconfirmed cuts join shots too similar to tell from motion; look at them on the sheet.', **m)
     tags = ' '.join(str(x) for k, x in facts['tags'].items() if k.lower() in ('title', 'comment', 'description', 'artist', 'copyright'))
     out += lint_text('Container metadata', tags)
     return done()
@@ -310,9 +330,7 @@ def pack(data, base):
     ok = data.get('approval') or {}
     if ok.get('confirmed') is True and ok.get('sha256') == digest and ok.get('by'): add('PACK_APPROVAL', 'PASS', 'Owner approval recorded for this exact file.', by=ok['by'])
     else: add('PACK_APPROVAL', 'UNKNOWN', 'No owner approval bound to this file hash; a new export needs a new approval.')
-    rights = data.get('rights') or {}
-    for part in ('music', 'footage'):
-        if not str(rights.get(part, '')).strip() or str(rights.get(part)).lower() == 'unknown': add('PACK_RIGHTS', 'UNKNOWN', 'Rights for %s are not recorded.' % part)
+    out += lint_rights(data.get('rights'), 'PACK_RIGHTS')
     tags = data.get('hashtags') or []
     if any(not isinstance(t, str) or not re.fullmatch(r'#\w+', t) for t in tags) or len({str(t).lower() for t in tags}) != len(tags): add('PACK_TAGS', 'WARN', 'Hashtags must be unique single words starting with #.')
     out += lint_text('Title, description and credits', '\n'.join(strings({k: data.get(k) for k in ('title', 'description', 'caption', 'credits', 'hashtags')})))

@@ -2,7 +2,7 @@
 """VideoGuard 5.0 edit-plan gate: lints a montage plan before anything is rendered. Reads JSON only."""
 import argparse, json, sys
 from pathlib import Path
-from gates import GATES, check, lint_text, profile, verdict, waive
+from gates import GATES, check, lint_rights, lint_text, profile, verdict, waive
 
 FITS = ('fill', 'pad', 'blur')
 OPENERS = ('title', 'card', 'logo', 'black')
@@ -77,9 +77,7 @@ def lint(plan):
     if outside: add('TEXT_ZONE', 'BLOCK', 'Text box leaves the frame.', shots=outside[:20])
     if covered: add('TEXT_ZONE', 'WARN', 'Text box enters the area the feed interface covers (heuristic margins).', shots=covered[:20], safe=safe)
     if any(s.get('fit', plan.get('fit')) is None for s in shots): add('FIT', 'UNKNOWN', 'Framing is undecided. fill crops or reframes to the whole frame; pad and blur leave a landscape clip using about a third of a vertical screen. Decide it with the owner, then record it.')
-    rights = plan.get('rights') or {}
-    for part in ('music', 'footage'):
-        if not str(rights.get(part, '')).strip() or str(rights.get(part)).lower() == 'unknown': add('RIGHTS', 'UNKNOWN', 'Rights for %s are not recorded.' % part)
+    out += lint_rights(plan.get('rights'), 'RIGHTS')
     banned = {str(r.get('approach', '')).strip().lower() for r in plan.get('rejected') or [] if isinstance(r, dict)} - {''}
     if str(plan.get('approach', '')).strip().lower() in banned: add('REJECTED', 'BLOCK', 'The owner already rejected this approach. Do not rebuild it; propose a different one.', approach=plan['approach'])
     out += lint_text('Plan text', '\n'.join(texts(plan)))
