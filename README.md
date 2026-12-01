@@ -8,9 +8,9 @@
 <p align="center">
   <a href="SKILL.md"><img alt="Agent Skill for Claude Code and Codex" src="https://img.shields.io/badge/Agent%20Skill-Claude%20Code%20%C2%B7%20Codex-D97757?style=flat-square"></a>
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square">
-  <img alt="Version 5.0.0" src="https://img.shields.io/badge/version-5.0.0-6954DB?style=flat-square">
+  <img alt="Version 5.1.0" src="https://img.shields.io/badge/version-5.1.0-6954DB?style=flat-square">
   <img alt="Zero external Python dependencies" src="https://img.shields.io/badge/dependencies-0-16A34A?style=flat-square">
-  <a href="tests/TEST-RESULTS.txt"><img alt="Local tests: 136 passed" src="https://img.shields.io/badge/local%20tests-136%20passed-16A34A?style=flat-square"></a>
+  <a href="tests/TEST-RESULTS.txt"><img alt="Local tests: 158 passed" src="https://img.shields.io/badge/local%20tests-158%20passed-16A34A?style=flat-square"></a>
 </p>
 
 ## Why VideoGuard?
@@ -21,10 +21,22 @@ AI generation has the same problem one step earlier: a beautiful prompt still fa
 
 It never uploads, publishes or charges your account. It prepares, measures and explains.
 
-## What's new in v5 — Montage Guard
+## What's new in v5.1
+
+Five gaps found while cutting real anime edits with v5.0:
+
+- **Burned-in subtitles.** `verify.py check` adds `SUBTITLES`: stable bright-stroke/dark-outline text in the bottom quarter of the frame warns, as subtitles when it changes and as a caption bar or watermark when it does not. `sheet --subtitles` boxes the band.
+- **Empty hooks.** `OPENING` now also warns when the first half second is not black but nearly empty (a small object on black, a flat field).
+- **Upload routes.** `--upload browser-extension` caps a copy at 10 MB per file; `SIZE` blocks above it and suggests the two-pass video bitrate that fits.
+- **Engine shot lists.** `import_shots.py` turns a beat-indexed shot list from a custom effects engine into a plan, so `plan.py lint` checks beats, jobs, hook and text speed.
+- **Judge panel.** A documented review stage: fresh-context hook, story and lore reviewers see only the brief, a `verify.py strip` of the opening and the sheet; `verify.py panel` ranks by summed scores, ties to the hook lens, and warns on any flagged factual error.
+
+See [CHANGELOG](CHANGELOG.md).
+
+## v5 — Montage Guard
 
 - **Edit plan as data.** One JSON file per edit; `plan.py lint` blocks timeline gaps, speed mismatches, cuts that miss the beat map, text outside the frame and approaches the owner already rejected.
-- **Output gate.** `verify.py check` measures the rendered file: stub files, frame size, frame rate, codecs, `faststart`, black bars, padded or blurred fill, black opening, frozen spans, loudness and true peak, silent tracks, hidden scene cuts. Unmeasured stays UNKNOWN.
+- **Output gate.** `verify.py check` measures the rendered file: stub files, frame size, frame rate, codecs, `faststart`, black bars, padded or blurred fill, black or empty opening, burned-in subtitles, frozen spans, loudness and true peak, silent tracks, hidden scene cuts, upload size limits. Unmeasured stays UNKNOWN.
 - **Contact sheets.** `verify.py sheet` makes the image an agent must actually look at, with text-safe guides.
 - **Rough-cut assembler.** `assemble.py` renders a cut-only master from the plan, resumes from cached shots after an interruption and verifies its own output.
 - **Text and pack checks.** Mis-decoded characters, leftover placeholders, caption timing, and a publication pack bound to the file's SHA-256.
@@ -34,7 +46,9 @@ It never uploads, publishes or charges your account. It prepares, measures and e
 python scripts/plan.py lint tests/plan-example.json
 python scripts/assemble.py plan.json out.mp4          # needs FFmpeg
 python scripts/verify.py check out.mp4 --plan plan.json --out out.report.json
-python scripts/verify.py sheet out.mp4 sheet.jpg --plan plan.json --guides vertical
+python scripts/verify.py sheet out.mp4 sheet.jpg --plan plan.json --guides vertical --subtitles
+python scripts/verify.py strip out.mp4 strip.jpg --until 5          # hook strip for the judge panel
+python scripts/import_shots.py tests/engine-shots-example.json --out plan.json
 ```
 
 See the [montage protocol](references/v5-montage.md), [delivery notes](references/delivery.md) and [engine and agent guide](references/engines.md). The gates measure structure and signal. They do not judge faces, story, taste, what the audio contains, or rights.
@@ -69,7 +83,8 @@ The trial fixture is synthetic. See [Studio protocol and CLI contracts](referenc
 | **Image-to-Video Handoff** | Inspect supplied metadata and flag incompatible references. |
 | **Failure Debugger** | Trace observed failures and identify affected downstream steps. |
 | **Edit Plan Lint** | Check a montage plan's timeline, beat sync, text and framing before rendering. |
-| **Output Gate** | Measure the delivered file: bars, padding, opening, loudness, cuts, encoding. |
+| **Output Gate** | Measure the delivered file: bars, padding, opening, subtitles, loudness, cuts, encoding, upload size. |
+| **Judge Panel** | Fresh-context hook, story and lore reviewers; summed scores, hook breaks ties, lore errors flagged. |
 | **Publication Pack** | Bind viewing record and owner approval to one file hash. |
 
 ## Methodology and safety
@@ -192,7 +207,7 @@ Higgsfield / Seedance, Runway, Kling, Veo, GPT Image, Nano Banana, FLUX and othe
 
 ## Validation & limitations
 
-The v5.0 package passes 136 local tests; 18 of them render and inspect synthetic clips and are skipped when FFmpeg is absent. The tests cover deterministic rules and signal measurements, not live model performance or editorial quality. Bar and padding detection are heuristics over sampled frames: a deliberate layout can trip them and unusual footage can slip past, which is why a waiver needs a written reason and a person still looks at the sheet. Interface margins and platform limits in `data/platforms.json` are heuristics to confirm. Prompt linting is heuristic, image compatibility uses metadata and agent inspection, and token estimates are not provider tokenizer counts. A passing preflight is not a guarantee of success. Prices and capabilities must be confirmed before paid actions. Actual credit savings and Claude/Higgsfield live compatibility have not been measured.
+The v5.1 package passes 158 local tests; 24 of them render and inspect synthetic clips and are skipped when FFmpeg is absent. The tests cover deterministic rules and signal measurements, not live model performance or editorial quality. Bar and padding detection are heuristics over sampled frames: a deliberate layout can trip them and unusual footage can slip past, which is why a waiver needs a written reason and a person still looks at the sheet. The subtitle and empty-hook detectors are tuned on synthetic clips: outlined white text in the bottom quarter and a small object on black; thin unoutlined text or subtitles placed high can slip past. Judge-panel scores are reviewer opinions over a few frames, not audience data. Interface margins and platform limits in `data/platforms.json` are heuristics to confirm. Prompt linting is heuristic, image compatibility uses metadata and agent inspection, and token estimates are not provider tokenizer counts. A passing preflight is not a guarantee of success. Prices and capabilities must be confirmed before paid actions. Actual credit savings and Claude/Higgsfield live compatibility have not been measured.
 
 ## Credits & references
 

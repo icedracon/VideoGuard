@@ -6,5 +6,10 @@
  "shorts": {"like": "vertical", "max_duration": 180, "max_duration_source": "heuristic: confirm the current Shorts limit"},
  "landscape": {"width": 1920, "height": 1080, "fps": [24, 25, 30, 50, 60], "video_codecs": ["h264"], "audio_codecs": ["aac"], "pix_fmts": ["yuv420p"], "safe": {"top": 0.05, "bottom": 0.10, "left": 0.05, "right": 0.05}, "safe_source": "heuristic: title-safe margin plus player controls"},
  "youtube": {"like": "landscape"},
- "square": {"width": 1080, "height": 1080, "fps": [24, 25, 30, 50, 60], "video_codecs": ["h264"], "audio_codecs": ["aac"], "pix_fmts": ["yuv420p"], "safe": {"top": 0.08, "bottom": 0.12, "left": 0.06, "right": 0.06}, "safe_source": "heuristic"}
+ "square": {"width": 1080, "height": 1080, "fps": [24, 25, 30, 50, 60], "video_codecs": ["h264"], "audio_codecs": ["aac"], "pix_fmts": ["yuv420p"], "safe": {"top": 0.08, "bottom": 0.12, "left": 0.06, "right": 0.06}, "safe_source": "heuristic"},
+ "_uploads": {
+  "_note": "Per-file upload limits for a route, not a frame profile. Use with verify.py check --upload NAME or \"upload\": NAME in a spec; SIZE then BLOCKs a copy over max_mb. Limits are heuristics observed in use; confirm before relying on them.",
+  "browser-extension": {"max_mb": 10, "source": "heuristic: browser-extension file uploads observed to cap at 10 MB per file"},
+  "browser": {"max_mb": 80, "source": "heuristic: large browser uploads stall; matches size.warn_mb"}
+ }
 }
