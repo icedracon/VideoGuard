@@ -48,6 +48,17 @@ class PlanTests(unittest.TestCase):
         d = self.plan(); del d['fit']; r = p.lint(d); self.assertIn('FIT', codes(r, 'UNKNOWN')); self.assertEqual(r['verdict'], 'REVIEW')
     def test_unknown_rights_never_pass(self):
         d = self.plan(); d['rights']['music'] = 'unknown'; r = p.lint(d); self.assertIn('RIGHTS', codes(r, 'UNKNOWN')); self.assertEqual(r['verdict'], 'REVIEW')
+    def test_uncleared_rights_warn_and_free_text_is_unknown(self):
+        d = self.plan(); d['rights'] = {'music': 'NOT CLEARED: commercial track', 'footage': 'a clip I found'}; r = p.lint(d)
+        self.assertEqual({(c['level'], c['measured']['part']) for c in r['checks'] if c['code'] == 'RIGHTS'}, {('WARN', 'music'), ('UNKNOWN', 'footage')})
+    def test_uncleared_rights_need_a_written_waiver(self):
+        d = self.plan(); d['rights'] = {'music': 'third-party: fan edit', 'footage': 'not-cleared'}; d['waivers'] = [{'check': 'RIGHTS', 'reason': 'owner accepts the risk for this fan edit'}]; r = p.lint(d)
+        self.assertEqual(codes(r, 'WAIVED'), {'RIGHTS'}); self.assertEqual(r['verdict'], 'READY_FOR_REVIEW')
+    def test_missing_rights_cannot_be_waived(self):
+        d = self.plan(); d['rights'] = {}; d['waivers'] = [{'check': 'RIGHTS', 'reason': 'trust me'}]; r = p.lint(d); self.assertIn('RIGHTS', codes(r, 'UNKNOWN')); self.assertEqual(r['verdict'], 'REVIEW')
+    def test_status_word_must_match_exactly(self):
+        for value, level in (('own recording', None), ('licensed: invoice 12', None), ('cc-by, credited', None), ('ownership unclear', 'UNKNOWN'), ('originally from a stream', 'UNKNOWN'), ('uncleared', 'WARN')):
+            found = {c['level'] for c in gates.lint_rights({'music': value, 'footage': 'own'}, 'RIGHTS')}; self.assertEqual(found, {level} if level else set(), value)
     def test_rejected_approach_blocks_and_cannot_be_waived(self):
         d = self.plan(); d['rejected'] = [{'approach': 'Footage-Edit', 'note': 'owner said no'}]; d['waivers'] = [{'check': 'REJECTED', 'reason': 'try again'}]
         self.assertIn('REJECTED', codes(p.lint(d), 'BLOCK'))

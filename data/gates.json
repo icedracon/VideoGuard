@@ -12,7 +12,7 @@
  "loudness": {"target_lufs": -14.0, "tolerance_lu": 1.5, "true_peak_max": -1.0, "silent_below_lufs": -50.0},
  "silence": {"noise_db": -50, "warn_s": 1.0},
  "size": {"warn_mb": 80},
- "cuts": {"scene": 0.30, "tolerance_frames": 1.5},
+ "cuts": {"scene": 0.30, "tolerance_frames": 1.5, "min_confirmed": 0.5},
  "captions": {"max_cps": 20, "min_s": 0.4, "max_lines": 2, "max_line_chars": 32},
  "plan": {"beat_tolerance_frames": 0.75, "min_shot_frames": 3, "text_cps": 17, "text_s_per_word": 0.3, "hook_max_s": 3.0}
 }

@@ -10,7 +10,7 @@
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square">
   <img alt="Version 5.0.0" src="https://img.shields.io/badge/version-5.0.0-6954DB?style=flat-square">
   <img alt="Zero external Python dependencies" src="https://img.shields.io/badge/dependencies-0-16A34A?style=flat-square">
-  <a href="tests/TEST-RESULTS.txt"><img alt="Local tests: 122 passed" src="https://img.shields.io/badge/local%20tests-122%20passed-16A34A?style=flat-square"></a>
+  <a href="tests/TEST-RESULTS.txt"><img alt="Local tests: 136 passed" src="https://img.shields.io/badge/local%20tests-136%20passed-16A34A?style=flat-square"></a>
 </p>
 
 ## Why VideoGuard?
@@ -192,7 +192,7 @@ Higgsfield / Seedance, Runway, Kling, Veo, GPT Image, Nano Banana, FLUX and othe
 
 ## Validation & limitations
 
-The v5.0 package passes 122 local tests; 15 of them render and inspect synthetic clips and are skipped when FFmpeg is absent. The tests cover deterministic rules and signal measurements, not live model performance or editorial quality. Bar and padding detection are heuristics over sampled frames: a deliberate layout can trip them and unusual footage can slip past, which is why a waiver needs a written reason and a person still looks at the sheet. Interface margins and platform limits in `data/platforms.json` are heuristics to confirm. Prompt linting is heuristic, image compatibility uses metadata and agent inspection, and token estimates are not provider tokenizer counts. A passing preflight is not a guarantee of success. Prices and capabilities must be confirmed before paid actions. Actual credit savings and Claude/Higgsfield live compatibility have not been measured.
+The v5.0 package passes 136 local tests; 18 of them render and inspect synthetic clips and are skipped when FFmpeg is absent. The tests cover deterministic rules and signal measurements, not live model performance or editorial quality. Bar and padding detection are heuristics over sampled frames: a deliberate layout can trip them and unusual footage can slip past, which is why a waiver needs a written reason and a person still looks at the sheet. Interface margins and platform limits in `data/platforms.json` are heuristics to confirm. Prompt linting is heuristic, image compatibility uses metadata and agent inspection, and token estimates are not provider tokenizer counts. A passing preflight is not a guarantee of success. Prices and capabilities must be confirmed before paid actions. Actual credit savings and Claude/Higgsfield live compatibility have not been measured.
 
 ## Credits & references
 

@@ -70,6 +70,21 @@ def lint_text(label, text):
     return out
 
 
+CLEARED = ('own', 'owned', 'original', 'licensed', 'platform-library', 'public-domain', 'cc0', 'cc-by', 'cc-by-sa', 'permission')
+UNCLEARED = ('not-cleared', 'uncleared', 'unlicensed', 'third-party')
+
+
+def lint_rights(rights, code):
+    """Free text cannot pass: the value must open with a status word, and an uncleared status is a warning the owner has to waive in writing."""
+    out = []
+    for part in ('music', 'footage'):
+        value = str((rights or {}).get(part) or '').strip().lower().replace('not cleared', 'not-cleared'); word = re.split(r'[\s:;,.]', value, 1)[0]
+        if word in CLEARED: continue
+        if word in UNCLEARED: out.append(check(code, 'WARN', 'Rights for %s are not cleared. It can be cut and reviewed; posting it is a risk only the owner can accept, with a written waiver.' % part, part=part, status=word))
+        else: out.append(check(code, 'UNKNOWN', 'Rights for %s are not recorded. Start the value with one of: %s.' % (part, ', '.join(CLEARED + UNCLEARED)), part=part))
+    return out
+
+
 _CUE = re.compile(r'(\d+):(\d\d):(\d\d)[,.](\d{1,3})\s*-->\s*(\d+):(\d\d):(\d\d)[,.](\d{1,3})')
 
 
