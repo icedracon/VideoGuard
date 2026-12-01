@@ -33,5 +33,7 @@ jobs:
         run: python scripts/studio.py compare tests/trial-example.json
       - name: Edit plan lint smoke test
         run: python scripts/plan.py lint tests/plan-example.json
+      - name: Engine shot list import smoke test
+        run: python scripts/import_shots.py tests/engine-shots-example.json --out imported-plan.json && python scripts/plan.py lint imported-plan.json
       - name: Render tests must run, not skip
         run: python -m unittest -v tests.test_verify.RenderTests 2>&1 | tee render.log; test "${PIPESTATUS[0]}" -eq 0 && ! grep -q skipped render.log

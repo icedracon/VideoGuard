@@ -1,5 +1,7 @@
-VideoGuard v5.0 local verification: python -m unittest discover -s tests -v
-Ran 122 tests
+VideoGuard v5.1.0 local verification: python -m unittest discover -s tests -v
+Ran 158 tests
 OK
-Environment: Windows 11, Python 3.12, FFmpeg 9.0. 15 render tests synthesize clips with FFmpeg and are skipped without it.
-Deterministic rule tests and measurements on synthetic clips only. Editorial quality, live Claude, Codex and Higgsfield compatibility, and savings are unmeasured.
+Environment: Windows 11, Python 3.12, FFmpeg 9.0. 24 render tests synthesize clips with FFmpeg and are skipped without it; none skipped in this run.
+CI smoke commands (preflight, quote, storyboard, compare, plan lint, engine import + lint) all exit 0.
+New in 5.1: 22 tests covering SUBTITLES, empty-hook OPENING, upload-route SIZE, strip, panel aggregation and import_shots.
+Deterministic rule tests and measurements on synthetic clips only. Subtitle and empty-hook detection have not been measured on real episode footage. Editorial quality, live Claude, Codex and Higgsfield compatibility, and savings are unmeasured.

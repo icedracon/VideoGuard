@@ -21,9 +21,13 @@ Failures that coding agents repeat when they cut and deliver video, each with th
 | Generated clip with black letterbox bars for its first seconds only | `BARS` is measured per frame |
 | Centre crop to vertical cut the subject out of wide shots | `focus` per shot; sheet with `--guides`; manual |
 | Opening on black, a logo or a title card | Plan `HOOK`; output `OPENING` |
+| A hook that opens on a tiny dot on black: not black, still an empty screen | `OPENING` warns on low picture area or edge detail in the first 0.5 s |
 | A source range that crosses a scene change, flashing one wrong frame | `CUTS` reports extra scene changes |
+| One stray frame of the next source shot before a cut | `CUTS` reports cuts shifted by a frame |
+| A motion-smear frame used as the opening frame | `CUTS` flags a scene change on frame 1; check the first tile |
 | Still held where a clip went missing | `FREEZE` |
-| Source subtitles, watermarks or channel end screens left in | Manual, on the sheet |
+| Burned-in subtitles in episode sources left in | `SUBTITLES` warns; `sheet --subtitles` marks the band; crop above it |
+| Source watermarks or channel end screens left in | `SUBTITLES` catches static text in the bottom band; elsewhere manual, on the sheet |
 | An upscale described as native resolution | Manual; say "upscaled from" in the pack |
 
 ## Time and music
@@ -45,6 +49,7 @@ Failures that coding agents repeat when they cut and deliver video, each with th
 | Silent or missing audio track delivered | `STREAMS`, `LOUDNESS` |
 | Ambience normalised up to music loudness | `audio.target_lufs` per plan; do not chase −14 for quiet material |
 | Music with unknown rights | Plan and pack `RIGHTS` stay UNKNOWN |
+| Uncleared material described in free text and waved through | `RIGHTS` accepts only a status word; `not-cleared` warns until the owner waives it in writing |
 
 ## Text
 | Failure | Guard |
@@ -70,5 +75,9 @@ Failures that coding agents repeat when they cut and deliver video, each with th
 | Local generation aborted repeatedly on heat or memory | Rule 9: check resources first; change route after two failures |
 | A secret pasted into chat was written to a file | Rule 9: never store or echo credentials |
 | A 99 MB master stalled a browser upload | `SIZE` warns; upload a re-encoded copy |
+| A browser-extension upload refused a file over 10 MB | `--upload browser-extension` makes `SIZE` BLOCK and suggests a two-pass bitrate |
+| An edit built in a custom effects engine was never linted | `import_shots.py` converts the beat-indexed shot list; then `plan.py lint` |
+| The author's own review of a hook variant scored it well; viewers scrolled past | Judge panel: fresh-context hook, story and lore lenses on the strip and sheet only |
+| A fan edit got a character or event wrong | Panel `lore` lens must list factual errors; `PANEL_FACTS` warns |
 | Missing analytics recorded as zero | Rule 5 |
 | A gate piped through `tail`, hiding its exit code | Read the JSON verdict |

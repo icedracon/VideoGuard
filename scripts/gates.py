@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VideoGuard 5.0 shared rules: thresholds, delivery profiles, verdicts, text and caption lint. Reads only its own data files."""
+"""VideoGuard 5.1 shared rules: thresholds, delivery profiles, verdicts, text and caption lint. Reads only its own data files."""
 import json, re
 from pathlib import Path
 
@@ -67,6 +67,21 @@ def lint_text(label, text):
     if bad: out.append(check('MOJIBAKE', 'BLOCK', '%s contains mis-decoded text; re-read the source as UTF-8 and write it back as UTF-8.' % label, hits=bad[:8]))
     left = placeholders(text)
     if left: out.append(check('PLACEHOLDER', 'BLOCK', '%s still contains template placeholders.' % label, hits=left[:8]))
+    return out
+
+
+CLEARED = ('own', 'owned', 'original', 'licensed', 'platform-library', 'public-domain', 'cc0', 'cc-by', 'cc-by-sa', 'permission')
+UNCLEARED = ('not-cleared', 'uncleared', 'unlicensed', 'third-party')
+
+
+def lint_rights(rights, code):
+    """Free text cannot pass: the value must open with a status word, and an uncleared status is a warning the owner has to waive in writing."""
+    out = []
+    for part in ('music', 'footage'):
+        value = str((rights or {}).get(part) or '').strip().lower().replace('not cleared', 'not-cleared'); word = re.split(r'[\s:;,.]', value, 1)[0]
+        if word in CLEARED: continue
+        if word in UNCLEARED: out.append(check(code, 'WARN', 'Rights for %s are not cleared. It can be cut and reviewed; posting it is a risk only the owner can accept, with a written waiver.' % part, part=part, status=word))
+        else: out.append(check(code, 'UNKNOWN', 'Rights for %s are not recorded. Start the value with one of: %s.' % (part, ', '.join(CLEARED + UNCLEARED)), part=part))
     return out
 
 
