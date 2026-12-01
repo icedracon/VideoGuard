@@ -206,4 +206,8 @@ Independent implementation inspired by adaptive interviewing, model-specific cre
 
 No upstream repository code is imported. See [all sources](references/sources.md). VideoGuard is not affiliated with Anthropic, OpenAI, Google, Runway or Higgsfield.
 
+## License
+
+[MIT](LICENSE). Third-party projects named above keep their own licences; none of their code is included here.
+
 <p align="center"><strong>Think before you generate.</strong><br>Built by <a href="https://github.com/icedracon">icedracon</a>.</p>
