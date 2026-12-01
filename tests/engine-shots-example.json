@@ -1,0 +1,20 @@
+{
+  "title": "Example: engine shot list, 16:9 edit",
+  "promise": "The rival who lost every fight finally lands the first hit.",
+  "approach": "footage-edit",
+  "target": "landscape",
+  "fps": 60,
+  "fit": "fill",
+  "rights": {"music": "platform-library: added at posting", "footage": "own recording"},
+  "song": "song.wav",
+  "song_in": 12.0,
+  "beats": "engine-beats-example.json",
+  "sources": {"ep01": "sources/ep01.mp4", "ep02": "sources/ep02.mp4"},
+  "shots": [
+    {"a": 4, "b": 6, "src": "ep01", "s": 312.40, "job": "hook: fist stops an inch from the face"},
+    {"a": 6, "b": 8, "src": "ep01", "s": 95.00, "job": "establish: the old defeats"},
+    {"a": 8, "b": 10.5, "src": "ep02", "s": 40.00, "speed": 1.5, "job": "turn: training montage"},
+    {"a": 10.5, "b": 14, "src": "ep02", "s": 610.20, "job": "payoff: the first hit lands", "words": [{"text": "FIRST", "beat": 11}, {"text": "HIT", "beat": 12}], "box": [0.3, 0.4, 0.4, 0.15]},
+    {"a": 14, "b": 16, "src": "ep01", "s": 700.00, "job": "final image: both on the ground, laughing"}
+  ]
+}

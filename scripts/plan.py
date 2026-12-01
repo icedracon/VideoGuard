@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VideoGuard 5.0 edit-plan gate: lints a montage plan before anything is rendered. Reads JSON only."""
+"""VideoGuard 5.1 edit-plan gate: lints a montage plan before anything is rendered. Reads JSON only."""
 import argparse, json, sys
 from pathlib import Path
 from gates import GATES, check, lint_rights, lint_text, profile, verdict, waive
