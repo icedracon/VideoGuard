@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VideoGuard 5.0 shared rules: thresholds, delivery profiles, verdicts, text and caption lint. Reads only its own data files."""
+"""VideoGuard 5.1 shared rules: thresholds, delivery profiles, verdicts, text and caption lint. Reads only its own data files."""
 import json, re
 from pathlib import Path
 

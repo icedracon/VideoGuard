@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VideoGuard 5.0 rough-cut assembler: one edit plan in, one verified delivery file out. Cuts, speed, framing and one audio bed; effects belong to your editing engine."""
+"""VideoGuard 5.1 rough-cut assembler: one edit plan in, one verified delivery file out. Cuts, speed, framing and one audio bed; effects belong to your editing engine."""
 import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
 from gates import GATES

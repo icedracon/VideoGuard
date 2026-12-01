@@ -5,7 +5,7 @@ What is safe to state as convention, and what must be confirmed each time. Platf
 ## Master
 - H.264 video, `yuv420p`, square pixels, constant frame rate, AAC audio at 48 kHz, MP4 with the `moov` atom first (`-movflags +faststart`). Other pixel formats fail on many phones.
 - Keep the source frame rate when the footage has fast motion; converting 60 fps to 30 fps is visibly choppy. Choose 30 only when the sources are 30 or lower, or the design is graphic.
-- Encode once from the highest-quality intermediate. Keep the master; upload a smaller re-encode if the browser upload stalls.
+- Encode once from the highest-quality intermediate. Keep the master; upload a smaller re-encode if the browser upload stalls. When the upload route has a hard per-file cap (a browser extension refused files over 10 MB), check the copy with `verify.py check --upload browser-extension` and encode it two-pass at video kbps = MB × 8000 × 0.93 / seconds − 160: about 2,950 kbps for 24 s under 10 MB. Recipe in `references/v5-montage.md`.
 - Make the frame first, then burn captions, then export. Captions burned before a crop or resize land off-frame.
 - Call an upscale an upscale. Do not label it native resolution.
 
